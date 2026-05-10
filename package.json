@@ -1,0 +1,21 @@
+import Anthropic from "@anthropic-ai/sdk";
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).end();
+
+  try {
+    const { messages } = req.body;
+    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+    const response = await client.messages.create({
+      model: "claude-opus-4-5",
+      max_tokens: 1200,
+      system: "אתה יועץ פיננסי ועסקי חכם. מנתח דוחות חודשיים בעברית. סגנון: חם, ממוקד, ספציפי. כתוב רק בעברית.",
+      messages,
+    });
+
+    return res.status(200).json({ text: response.content[0].text });
+  } catch (e) {
+    return res.status(500).json({ error: e.message });
+  }
+}
